@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUSAN 釜山海風漫旅 | 2027 行程手札</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <!-- SortableJS (支援手機觸控拖曳排序) -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* 延伸自圖片中的釜山海天一色天藍基調 */
+      --bg-ocean-tint: #eaf5fc;
+      --sky-primary: #38bdf8;
+      --sky-deep: #0284c7;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-ocean-tint);
+      color: #334155;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .sortable-ghost {
+      opacity: 0.4;
+      background: #e0f2fe !important;
+      border: 2px dashed #38bdf8 !important;
+    }
+    .sortable-drag {
+      transform: scale(1.02);
+      box-shadow: 0 20px 25px -5px rgba(2, 132, 199, 0.15);
+    }
+    .ticket-notch-left, .ticket-notch-right {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background-color: var(--bg-ocean-tint);
+      border-radius: 9999px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .ticket-notch-left { left: -9px; }
+    .ticket-notch-right { right: -9px; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+  <div id="app" class="w-full max-w-md min-h-screen relative pb-24 shadow-2xl shadow-sky-900/5" :style="{ backgroundColor: themeBgColor }">
+    
+    <!-- ==================== 頁首 Banner 區塊 (高度 250px，滿版放入專屬圖片) ==================== -->
+    <header class="relative w-full h-[250px] overflow-hidden select-none bg-[#7ec4f4]">
+      <!-- 滿版橫幅圖片：對齊人物笑臉與 BUSAN 字樣 -->
+      <img 
+        :src="bannerImage" 
+        alt="Busan Family Banner" 
+        class="w-full h-full object-cover object-[center_22%] transition-all duration-500"
+      />
+      <!-- 柔和上下漸層遮罩，保留圖片清晰度並讓懸浮按鈕與文字清楚 -->
+      <div class="absolute inset-0 bg-gradient-to-b from-sky-950/35 via-transparent to-sky-950/30 pointer-events-none"></div>
+
+      <!-- 左上角極簡日期標籤與右上角更換橫幅按鈕 -->
+      <div class="absolute top-3.5 left-4 right-4 flex justify-between items-start text-white">
+        <div class="drop-shadow-md">
+          <span class="text-[11px] tracking-[0.18em] uppercase bg-sky-900/35 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/40 font-semibold">
+            06.16 — 06.21 • BUSAN
+          </span>
+        </div>
+
+        <!-- 更換頁首圖片按鈕 -->
+        <label class="cursor-pointer bg-sky-900/35 hover:bg-sky-900/55 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-full border border-white/40 transition flex items-center gap-1.5 shadow-sm" title="更換橫幅圖片">
+          <i class="fa-regular fa-image"></i>
+          <span class="text-[11px]">換橫幅</span>
+          <input type="file" accept="image/*" class="hidden" @change="handleBannerUpload" />
+        </label>
+      </div>
+
+      <!-- 右下方懸浮分頁導覽列 (ICON 橫向呈現於頁首右下方，浮在圖片上方) -->
+      <nav class="absolute bottom-9 right-4 z-20 flex items-center gap-2 bg-white/85 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-white/90">
+        <button 
+          v-for="tab in tabs" 
+          :key="tab.id"
+          @click="activeTab = tab.id"
+          :title="tab.label"
+          class="relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300"
+          :class="activeTab === tab.id 
+            ? 'bg-sky-500 text-white shadow-md shadow-sky-500/30 scale-105' 
+            : 'text-slate-500 hover:bg-sky-50 hover:text-sky-600'"
+        >
+          <i :class="tab.icon" class="text-sm"></i>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== 主內容區域 (底部圓弧銜接 + 負邊距向上重疊) ==================== -->
+    <main 
+      class="relative z-10 -mt-6 rounded-t-[28px] px-4 pt-5 pb-8 transition-colors duration-300 shadow-[0_-4px_20px_rgba(14,165,233,0.08)]"
+      :style="{ backgroundColor: themeBgColor }"
+    >
+      <!-- 分頁標題指示器 -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-4 rounded-full bg-sky-500"></span>
+          <h2 class="text-base font-bold text-slate-800 tracking-wide">{{ currentTabTitle }}</h2>
+        </div>
+        <span class="text-[11px] text-slate-400 font-medium" v-if="activeTab === 'itinerary'">
+          <i class="fa-solid fa-up-down-left-right mr-1 text-sky-400"></i>長按卡片可拖曳排序
+        </span>
+      </div>
+
+      <!-- ==================== TAB 1: 每日行程表 ==================== -->
+      <section v-show="activeTab === 'itinerary'">
+        <!-- 橫向滑動日期選單 (星期字體比日期數字大，上下排列) -->
+        <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-2">
+          <button
+            v-for="(day, index) in days"
+            :key="day.date"
+            @click="selectedDayIndex = index"
+            class="flex-shrink-0 w-16 py-2.5 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 border"
+            :class="selectedDayIndex === index 
+              ? 'bg-sky-500 text-white border-sky-500 shadow-md shadow-sky-500/25 -translate-y-0.5' 
+              : 'bg-white/90 text-slate-600 border-sky-100 hover:border-sky-300'"
+          >
+            <span class="text-base font-bold leading-tight tracking-wide">{{ day.weekday }}</span>
+            <span class="text-xs mt-0.5 font-medium" :class="selectedDayIndex === index ? 'text-sky-100' : 'text-slate-400'">
+              {{ day.dayNum }}
+            </span>
+          </button>
+        </div>
+
+        <!-- 每日行程上方：當地即時天氣資訊 -->
+        <div class="bg-gradient-to-r from-sky-500/10 via-white/95 to-cyan-500/10 backdrop-blur-sm border border-sky-200/70 rounded-2xl p-3.5 mb-4 flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-sky-100/80 flex items-center justify-center text-sky-500 text-xl">
+              <i :class="weather.icon"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-700">釜山 Busan</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 font-medium">{{ weather.desc }}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                {{ currentDay.fullDate }} • 體感溫度 <span class="font-semibold text-slate-700">{{ weather.apparent }}°C</span>
+              </p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-2xl font-bold text-sky-600">{{ weather.temp }}°</span>
+            <span class="text-[10px] block text-slate-400">即時氣溫</span>
+          </div>
+        </div>
+
+        <!-- 第一個行程的出發交通提示 (由前一日住的飯店出發計算) -->
+        <div v-if="currentDayStartHotel && currentDayItems.length > 0 && currentDayItems[0].category !== '航班'" class="flex items-center justify-center gap-2 text-[11px] text-slate-500 my-2 px-3 py-1.5 rounded-full bg-white/80 border border-sky-100 w-fit mx-auto">
+          <i class="fa-solid fa-hotel text-sky-400"></i>
+          <span>從前晚住宿「{{ currentDayStartHotel.name }}」出發</span>
+          <span class="text-slate-300">|</span>
+          <i :class="getTransitIcon(firstLegTransit.mode)" class="text-sky-500"></i>
+          <span class="font-medium text-sky-700">{{ firstLegTransit.text }}</span>
+        </div>
+
+        <!-- 行程卡片列表 (支援拖曳排序) -->
+        <div ref="itineraryListRef" class="space-y-1">
+          <div 
+            v-for="(item, idx) in currentDayItems" 
+            :key="item.id"
+            :data-id="item.id"
+            class="itinerary-item-wrapper"
+          >
+            <!-- 特殊樣式：若為「航班」分類，比照資訊頁的登機證卡片呈現 -->
+            <div 
+              v-if="item.category === '航班'"
+              @click="openGoogleMap(item)"
+              class="relative bg-white rounded-2xl p-4 shadow-sm border border-sky-100 cursor-pointer hover:border-sky-300 transition group"
+            >
+              <div class="ticket-notch-left"></div>
+              <div class="ticket-notch-right"></div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                  <i class="fa-solid fa-plane-departure mr-1"></i>{{ item.name }}
+                </span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-slate-500">{{ item.flightNo || 'ZE988' }}</span>
+                  <button @click.stop="openEditModal(item)" class="text-slate-400 hover:text-sky-600 p-1">
+                    <i class="fa-solid fa-pen text-xs"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between my-2 px-2">
+                <div class="text-center">
+                  <div class="text-xl font-bold text-slate-800">TPE</div>
+                  <div class="text-[11px] text-slate-400">桃園 T1</div>
+                  <div class="text-xs font-bold text-sky-600 mt-0.5">02:35</div>
+                </div>
+                <div class="flex-1 px-4 flex flex-col items-center">
+                  <span class="text-[10px] text-slate-400 mb-1">飛行 2h 30m</span>
+                  <div class="w-full flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full border-2 border-sky-400"></span>
+                    <div class="flex-1 border-t border-dashed border-sky-300"></div>
+                    <i class="fa-solid fa-plane text-sky-500 text-xs"></i>
+                    <div class="flex-1 border-t border-dashed border-sky-300"></div>
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                  </div>
+                </div>
+                <div class="text-center">
+                  <div class="text-xl font-bold text-slate-800">PUS</div>
+                  <div class="text-[11px] text-slate-400">釜山金海</div>
+                  <div class="text-xs font-bold text-sky-600 mt-0.5">06:05</div>
+                </div>
+              </div>
+              <p v-if="item.notes" class="text-xs text-slate-500 bg-slate-50 rounded-xl p-2 mt-2">
+                {{ item.notes }}
+              </p>
+            </div>
+
+            <!-- 一般行程卡片 (景點、住宿、美食、購物、其他) -->
+            <div 
+              v-else
+              @click="openGoogleMap(item)"
+              class="bg-white/95 rounded-2xl p-4 shadow-sm border border-sky-100/80 hover:border-sky-300 transition cursor-pointer relative group"
+            >
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" :class="getCategoryBadge(item.category)">
+                    <i :class="getCategoryIcon(item.category)" class="mr-1"></i>{{ item.category }}
+                  </span>
+                  <span v-if="item.time" class="text-xs font-semibold text-sky-600 font-mono">
+                    {{ item.time }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button 
+                    @click.stop="openNaverMap(item)"
+                    class="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition"
+                    title="開啟 Naver Map 導航"
+                  >
+                    N地圖
+                  </button>
+                  <button 
+                    @click.stop="openEditModal(item)"
+                    class="w-7 h-7 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 flex items-center justify-center transition"
+                    title="編輯行程"
+                  >
+                    <i class="fa-solid fa-pen text-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="text-[15px] font-bold text-slate-800 group-hover:text-sky-600 transition flex items-center gap-1.5">
+                <span>{{ item.name }}</span>
+                <i class="fa-solid fa-location-arrow text-[10px] text-sky-400 opacity-70"></i>
+              </h3>
+
+              <div v-if="['景點', '住宿', '美食', '購物'].includes(item.category) && item.hours" class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-sky-400 w-3.5 text-center"></i>
+                <span>營業時間：{{ item.hours }}</span>
+              </div>
+
+              <div v-if="item.category === '景點' && item.ticket" class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-ticket text-amber-400 w-3.5 text-center"></i>
+                <span>門票資訊：{{ item.ticket }}</span>
+              </div>
+
+              <div v-if="item.address" class="text-[11px] text-slate-400 mt-1 flex items-start gap-1.5">
+                <i class="fa-solid fa-map-pin text-rose-400 w-3.5 text-center mt-0.5"></i>
+                <span class="break-all">{{ item.address }}</span>
+              </div>
+
+              <div v-if="item.notes" class="mt-2.5 text-xs text-slate-600 bg-sky-50/70 rounded-xl px-3 py-2 border border-sky-100/60 leading-relaxed">
+                {{ item.notes }}
+              </div>
+            </div>
+
+            <!-- 行程卡片之間的交通時間連接線 -->
+            <div v-if="idx < currentDayItems.length - 1" class="flex items-center justify-center py-2">
+              <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 border border-sky-100 text-[11px] text-slate-500 shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
+                <i :class="getTransitIcon(getLegTransit(item, currentDayItems[idx + 1]).mode)" class="text-sky-500"></i>
+                <span>{{ getLegTransit(item, currentDayItems[idx + 1]).text }}</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-[10px] text-slate-400">{{ getLegTransit(item, currentDayItems[idx + 1]).label }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右下角「＋」新增行程懸浮按鈕 -->
+        <button 
+          @click="openAddModal"
+          class="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/40 flex items-center justify-center text-xl transition-transform active:scale-90"
+          title="新增行程"
+        >
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </section>
+
+      <!-- ==================== TAB 2: 資訊 ==================== -->
+      <section v-show="activeTab === 'info'" class="space-y-4">
+        
+        <!-- 1. 匯率換算 -->
+        <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-sky-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-coins text-amber-500"></i>即時匯率換算
+            </h3>
+            <span class="text-[11px] text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full font-medium">
+              1 KRW ≈ {{ krwToTwdRate }} TWD
+            </span>
+          </div>
+          <div class="grid grid-cols-11 gap-2 items-center">
+            <div class="col-span-5">
+              <label class="text-[10px] text-slate-400 block mb-1">韓幣 (KRW ₩)</label>
+              <input 
+                type="number" 
+                v-model.number="calcKrw" 
+                placeholder="輸入韓幣"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:border-sky-400"
+              />
+            </div>
+            <div class="col-span-1 text-center text-slate-400 pt-4">
+              <i class="fa-solid fa-arrow-right-arrow-left text-xs"></i>
+            </div>
+            <div class="col-span-5">
+              <label class="text-[10px] text-slate-400 block mb-1">新台幣 (TWD $)</label>
+              <div class="w-full bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-sm font-bold text-sky-700">
+                $ {{ calculatedTwd }}
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-1.5 mt-2.5">
+            <button v-for="preset in [1000, 10000, 30000, 50000]" :key="preset" @click="calcKrw = preset" class="text-[10px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-600 transition">
+              ₩{{ preset.toLocaleString() }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 航班資訊 -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 px-1 flex items-center gap-2">
+            <i class="fa-solid fa-plane text-sky-500"></i>航班資訊
+          </h3>
+
+          <!-- 去程 -->
+          <div class="relative bg-white rounded-2xl p-4 shadow-sm border border-sky-100 overflow-hidden">
+            <div class="ticket-notch-left"></div>
+            <div class="ticket-notch-right"></div>
+            <div class="flex justify-between items-center border-b border-dashed border-slate-200 pb-2.5 mb-3">
+              <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-full">去程 OUTBOUND</span>
+              <span class="text-xs font-bold text-slate-700">116/06/16 (三) • <span class="text-sky-600 font-mono">ZE988</span></span>
+            </div>
+            <div class="flex items-center justify-between px-2">
+              <div>
+                <div class="text-2xl font-extrabold text-slate-800">TPE</div>
+                <div class="text-[11px] text-slate-500">桃園機場 T1</div>
+                <div class="text-sm font-bold text-sky-600 mt-1">02:35</div>
+              </div>
+              <div class="flex-1 px-4 text-center">
+                <div class="text-[11px] text-slate-400 font-medium">飛行 2小時30分</div>
+                <div class="flex items-center gap-1 my-1">
+                  <span class="w-2 h-2 rounded-full border-2 border-sky-400"></span>
+                  <div class="flex-1 border-t-2 border-dotted border-sky-300"></div>
+                  <i class="fa-solid fa-plane text-sky-500 text-sm"></i>
+                  <div class="flex-1 border-t-2 border-dotted border-sky-300"></div>
+                  <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                </div>
+                <div class="text-[10px] text-amber-600">註：依行程表抵達釜山金海</div>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-extrabold text-slate-800">PUS</div>
+                <div class="text-[11px] text-slate-500">金海國際機場</div>
+                <div class="text-sm font-bold text-sky-600 mt-1">06:05</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 回程 -->
+          <div class="relative bg-white rounded-2xl p-4 shadow-sm border border-sky-100 overflow-hidden">
+            <div class="ticket-notch-left"></div>
+            <div class="ticket-notch-right"></div>
+            <div class="flex justify-between items-center border-b border-dashed border-slate-200 pb-2.5 mb-3">
+              <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">回程 INBOUND</span>
+              <span class="text-xs font-bold text-slate-700">116/06/21 (一) • <span class="text-indigo-600 font-mono">ZE987</span></span>
+            </div>
+            <div class="flex items-center justify-between px-2">
+              <div>
+                <div class="text-2xl font-extrabold text-slate-800">PUS</div>
+                <div class="text-[11px] text-slate-500">金海國際機場</div>
+                <div class="text-sm font-bold text-indigo-600 mt-1">22:10</div>
+              </div>
+              <div class="flex-1 px-4 text-center">
+                <div class="text-[11px] text-slate-400 font-medium">飛行 3小時05分</div>
+                <div class="flex items-center gap-1 my-1">
+                  <span class="w-2 h-2 rounded-full border-2 border-indigo-400"></span>
+                  <div class="flex-1 border-t-2 border-dotted border-indigo-300"></div>
+                  <i class="fa-solid fa-plane text-indigo-500 text-sm"></i>
+                  <div class="flex-1 border-t-2 border-dotted border-indigo-300"></div>
+                  <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                </div>
+                <div class="text-[10px] text-slate-400">跨日抵達 (+1)</div>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-extrabold text-slate-800">TPE</div>
+                <div class="text-[11px] text-slate-500">桃園機場 T1</div>
+                <div class="text-sm font-bold text-indigo-600 mt-1">00:15</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 住宿資訊 -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 px-1 flex items-center gap-2">
+            <i class="fa-solid fa-bed text-sky-500"></i>住宿資訊
+          </h3>
+          <div v-for="hotel in hotels" :key="hotel.name" class="bg-white/95 rounded-2xl p-4 shadow-sm border border-sky-100">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-700">{{ hotel.nights }}</span>
+                <h4 class="text-sm font-bold text-slate-800 mt-1">{{ hotel.name }}</h4>
+              </div>
+              <div class="flex gap-1.5">
+                <a :href="getGoogleMapUrl(hotel.address)" target="_blank" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-sky-500 text-white font-medium hover:bg-sky-600 transition">
+                  <i class="fa-solid fa-location-dot mr-1"></i>Google
+                </a>
+                <a :href="getNaverMapUrl(hotel.address)" target="_blank" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white font-medium hover:bg-emerald-600 transition">
+                  Naver
+                </a>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500 mt-2"><i class="fa-solid fa-phone text-sky-400 mr-1.5"></i>{{ hotel.phone }}</p>
+            <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-map-pin text-rose-400 mr-1.5"></i>{{ hotel.address }}</p>
+          </div>
+        </div>
+
+        <!-- 4. 租車 / 機場包車接送資訊 -->
+        <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-sky-100">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-car text-sky-500"></i>租車 / 接送資訊
+            </h3>
+            <a :href="getNaverMapUrl('부산 강서구 공항진입로 108 김해국제공항')" target="_blank" class="text-xs text-sky-600 font-semibold hover:underline">
+              導航至金海機場租車處 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            • 取還車/接送地點：金海國際機場 1F 租車櫃檯 / 預約接送區<br/>
+            • Day 1 機場至海雲台飯店計程車/包車：車程約 1.5 小時，費用每人約 NT$300 左右。
+          </p>
+        </div>
+
+        <!-- 5. 緊急醫療與求助聯絡 -->
+        <div class="bg-rose-50/80 rounded-2xl p-4 border border-rose-200/80">
+          <h3 class="text-sm font-bold text-rose-800 mb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-kit-medical text-rose-500"></i>韓國緊急聯絡資訊
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <a href="tel:112" class="bg-white p-3 rounded-xl border border-rose-100 flex items-center justify-between hover:bg-rose-50 transition">
+              <div>
+                <span class="text-slate-500 block text-[10px]">韓國報警</span>
+                <span class="font-bold text-slate-800 text-base">112</span>
+              </div>
+              <i class="fa-solid fa-phone-volume text-rose-500"></i>
+            </a>
+            <a href="tel:119" class="bg-white p-3 rounded-xl border border-rose-100 flex items-center justify-between hover:bg-rose-50 transition">
+              <div>
+                <span class="text-slate-500 block text-[10px]">救護車 / 火警</span>
+                <span class="font-bold text-slate-800 text-base">119</span>
+              </div>
+              <i class="fa-solid fa-truck-medical text-rose-500"></i>
+            </a>
+            <a href="tel:1330" class="col-span-2 bg-white p-3 rounded-xl border border-rose-100 flex items-center justify-between hover:bg-rose-50 transition">
+              <div>
+                <span class="text-slate-500 block text-[10px]">韓國觀光公社旅遊諮詢 & 翻譯熱線 (中文)</span>
+                <span class="font-bold text-slate-800">1330</span>
+              </div>
+              <i class="fa-solid fa-headset text-sky-500"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 購物清單 ==================== -->
+      <section v-show="activeTab === 'shopping'">
+        <div v-if="shoppingList.length === 0" class="text-center py-12 text-slate-400 text-sm">
+          點擊右下角「＋」新增釜山必買清單！
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div 
+            v-for="item in shoppingList" 
+            :key="item.id"
+            class="bg-white/95 rounded-2xl overflow-hidden shadow-sm border border-sky-100 flex flex-col justify-between group"
+          >
+            <div>
+              <div class="relative h-32 bg-sky-50 flex items-center justify-center overflow-hidden">
+                <img v-if="item.image" :src="item.image" class="w-full h-full object-cover" />
+                <i v-else class="fa-solid fa-bag-shopping text-3xl text-sky-200"></i>
+                
+                <button @click="deleteShoppingItem(item.id)" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/40 text-white text-xs flex items-center justify-center hover:bg-rose-500 transition">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <div class="p-3">
+                <h4 class="text-xs font-bold text-slate-800 line-clamp-2" :class="{ 'line-through text-slate-400': item.bought }">
+                  {{ item.name }}
+                </h4>
+              </div>
+            </div>
+            <div class="px-3 pb-3">
+              <button 
+                @click="item.bought = !item.bought; saveAllData()"
+                class="w-full py-1.5 rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1"
+                :class="item.bought ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-sky-50 text-sky-600 hover:bg-sky-100'"
+              >
+                <i :class="item.bought ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'"></i>
+                <span>{{ item.bought ? '已購入' : '標記已買' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button 
+          @click="showShoppingModal = true"
+          class="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/40 flex items-center justify-center text-xl transition-transform active:scale-90"
+          title="新增購物清單"
+        >
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </section>
+
+      <!-- ==================== TAB 4: 花費記帳 ==================== -->
+      <section v-show="activeTab === 'expenses'" class="space-y-4">
+        <div class="bg-gradient-to-br from-sky-500 to-cyan-600 rounded-2xl p-5 text-white shadow-lg shadow-sky-500/25">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-sky-100 tracking-wider">釜山之旅總花費</span>
+            <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">共 {{ expenses.length }} 筆</span>
+          </div>
+          <div class="text-3xl font-extrabold mt-2 tracking-tight font-mono">
+            ₩ {{ totalExpenseKrw.toLocaleString() }}
+          </div>
+          <div class="text-xs text-sky-100 mt-1">
+            約合新台幣 <span class="font-bold text-white">NT$ {{ Math.round(totalExpenseKrw * krwToTwdRate).toLocaleString() }}</span>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div 
+            v-for="exp in expenses" 
+            :key="exp.id"
+            class="bg-white/95 rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between"
+          >
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">
+                <i :class="getExpenseIcon(exp.category)"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-800">{{ exp.name }}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">{{ exp.payment }}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  {{ exp.date }} • {{ exp.category }}
+                  <span v-if="exp.note"> • {{ exp.note }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right flex items-center gap-2">
+              <div>
+                <div class="text-sm font-bold text-slate-800 font-mono">₩{{ Number(exp.amount).toLocaleString() }}</div>
+                <div class="text-[10px] text-slate-400">≈ NT${{ Math.round(exp.amount * krwToTwdRate) }}</div>
+              </div>
+              <button @click="deleteExpense(exp.id)" class="text-slate-300 hover:text-rose-500 p-1">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button 
+          @click="openExpenseModal"
+          class="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/40 flex items-center justify-center text-xl transition-transform active:scale-90"
+          title="新增花費"
+        >
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </section>
+    </main>
+
+    <!-- ==================== MODAL 1: 新增 / 編輯行程視窗 ==================== -->
+    <div v-if="showItineraryModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-base font-bold text-slate-800">{{ isEditing ? '編輯行程' : '新增行程' }}</h3>
+          <button @click="showItineraryModal = false" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">行程分類</label>
+            <select v-model="formItinerary.category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 font-medium">
+              <option value="景點">景點</option>
+              <option value="住宿">住宿</option>
+              <option value="美食">美食</option>
+              <option value="購物">購物</option>
+              <option value="航班">航班</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="font-bold text-slate-600 block mb-1">行程名稱 *</label>
+              <input v-model="formItinerary.name" type="text" placeholder="例如：海雲台膠囊列車" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">時間</label>
+              <input v-model="formItinerary.time" type="text" placeholder="09:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            </div>
+          </div>
+
+          <div v-if="['景點', '住宿', '美食', '購物'].includes(formItinerary.category)">
+            <label class="font-bold text-slate-600 block mb-1">營業時間</label>
+            <input v-model="formItinerary.hours" type="text" placeholder="例如：09:30 - 18:30" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+
+          <div v-if="formItinerary.category === '景點'">
+            <label class="font-bold text-slate-600 block mb-1">門票資訊</label>
+            <input v-model="formItinerary.ticket" type="text" placeholder="例如：2人座 35,000韓元" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">韓文/中文地址 (用於 Google & Naver 導航)</label>
+            <input v-model="formItinerary.address" type="text" placeholder="輸入韓國地址或地標名稱" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">特色 & 備註</label>
+            <textarea v-model="formItinerary.notes" rows="3" placeholder="必點菜單、預約編號或交通提醒..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5"></textarea>
+          </div>
+        </div>
+
+        <div class="mt-5 flex items-center gap-2.5">
+          <button 
+            v-if="isEditing" 
+            @click="confirmDeleteItinerary"
+            class="px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs hover:bg-rose-100 transition flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-trash-can"></i>刪除
+          </button>
+          <button 
+            @click="saveItinerary"
+            class="flex-1 py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shadow-md shadow-sky-500/25 transition"
+          >
+            {{ isEditing ? '儲存變更' : '加入行程' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: 新增購物清單視窗 ==================== -->
+    <div v-if="showShoppingModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-base font-bold text-slate-800">新增必買商品</h3>
+          <button @click="showShoppingModal = false" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">商品名稱 *</label>
+            <input v-model="newShopItem.name" type="text" placeholder="例如：Olive Young 貝果餅乾、自然島鹽麵包" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">商品圖片 (支援手機拍照或相簿上傳)</label>
+            <label class="cursor-pointer flex flex-col items-center justify-center h-32 border-2 border-dashed border-sky-200 rounded-2xl bg-sky-50/50 hover:bg-sky-50 transition overflow-hidden">
+              <img v-if="newShopItem.image" :src="newShopItem.image" class="w-full h-full object-cover" />
+              <div v-else class="text-center text-sky-500">
+                <i class="fa-solid fa-camera text-2xl mb-1"></i>
+                <span class="block text-[11px]">點擊選擇照片或拍照</span>
+              </div>
+              <input type="file" accept="image/*" class="hidden" @change="handleShopImageUpload" />
+            </label>
+          </div>
+        </div>
+        <button @click="addShoppingItem" class="w-full mt-5 py-3 rounded-xl bg-sky-500 text-white font-bold text-xs shadow-md">
+          加入購物清單
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: 新增花費視窗 ==================== -->
+    <div v-if="showExpenseModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-base font-bold text-slate-800">新增旅遊花費</h3>
+          <button @click="showExpenseModal = false" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">類別</label>
+              <select v-model="newExpense.category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+                <option value="飲食">飲食</option>
+                <option value="交通">交通</option>
+                <option value="住宿">住宿</option>
+                <option value="門票">門票</option>
+                <option value="購物">購物</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">日期 (自動帶入當日)</label>
+              <select v-model="newExpense.date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+                <option v-for="d in days" :key="d.fullDate" :value="d.fullDate">{{ d.fullDate }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">項目名稱 *</label>
+            <input v-model="newExpense.name" type="text" placeholder="例如：水邊最高豬肉湯飯" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">金額 (韓幣 KRW) *</label>
+              <input v-model.number="newExpense.amount" type="number" placeholder="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-mono" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-600 block mb-1">付款方式</label>
+              <select v-model="newExpense.payment" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+                <option value="信用卡">信用卡</option>
+                <option value="現金">現金</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-600 block mb-1">備註</label>
+            <input v-model="newExpense.note" type="text" placeholder="選填備註" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+        <button @click="addExpense" class="w-full mt-5 py-3 rounded-xl bg-sky-500 text-white font-bold text-xs shadow-md">
+          儲存花費紀錄
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
+
+    // 直接綁定你上傳的釜山海畔全家福圖片
+    const DEFAULT_BANNER_IMAGE = './釜山海畔全家歡樂自拍.png';
+
+    createApp({
+      setup() {
+        const tabs = [
+          { id: 'itinerary', label: '每日行程表', icon: 'fa-solid fa-location-dot' },
+          { id: 'info', label: '資訊', icon: 'fa-solid fa-info' },
+          { id: 'shopping', label: '購物清單', icon: 'fa-solid fa-basket-shopping' },
+          { id: 'expenses', label: '花費', icon: 'fa-solid fa-sack-dollar' }
+        ];
+        const activeTab = ref('itinerary');
+        const currentTabTitle = computed(() => tabs.find(t => t.id === activeTab.value)?.label || '');
+
+        // 延伸圖片天藍色系的整體網頁底色
+        const themeBgColor = ref('#eaf5fc');
+        const bannerImage = ref(DEFAULT_BANNER_IMAGE);
+
+        const weather = ref({
+          temp: 23,
+          apparent: 24,
+          desc: '晴時多雲',
+          icon: 'fa-solid fa-sun text-amber-400'
+        });
+
+        const krwToTwdRate = ref(0.0235);
+        const calcKrw = ref(10000);
+        const calculatedTwd = computed(() => Math.round((calcKrw.value || 0) * krwToTwdRate.value).toLocaleString());
+
+        const hotels = ref([
+          {
+            name: '영무파라드호텔 (Yeongmu Parade Hotel 海雲台)',
+            nights: '前段海雲台住宿',
+            phone: '+82-51-740-0000',
+            address: '부산 해운대구 해운대해변로298번길 25 영무파라드호텔'
+          },
+          {
+            name: '올집아카이브4H (Allzip Archive 4H 西面/凡一)',
+            nights: '後段市區住宿',
+            phone: '+82-51-633-0000',
+            address: '부산 부산진구 자유평화로 15 올집 아카이브4H 레지던스 호텔 부산'
+          }
+        ]);
+
+        const days = [
+          { weekday: 'Wed', dayNum: '16', fullDate: '6/16 (三) Day 1', hotelIndex: 0 },
+          { weekday: 'Thu', dayNum: '17', fullDate: '6/17 (四) Day 2', hotelIndex: 0 },
+          { weekday: 'Fri', dayNum: '18', fullDate: '6/18 (五) Day 3', hotelIndex: 0 },
+          { weekday: 'Sat', dayNum: '19', fullDate: '6/19 (六) Day 4', hotelIndex: 1 },
+          { weekday: 'Sun', dayNum: '20', fullDate: '6/20 (日) Day 5', hotelIndex: 1 },
+          { weekday: 'Mon', dayNum: '21', fullDate: '6/21 (一) Day 6', hotelIndex: 1 }
+        ];
+        const selectedDayIndex = ref(0);
+        const currentDay = computed(() => days[selectedDayIndex.value]);
+
+        const defaultItineraries = [
+          [
+            { id: 'd1-1', category: '航班', name: '去程航班 ZE988 (桃園T1 ➔ 釜山金海)', time: '02:35 - 06:05', flightNo: 'ZE988', address: '김해국제공항', notes: '凌晨02:35桃園T1起飛，06:05抵達金海機場。07:30搭計程車前往海雲台飯店（車程約1.5小時，費用每人約NT$300左右）。' },
+            { id: 'd1-2', category: '住宿', name: '영무파라드호텔 寄放行李', time: '09:00', hours: '15:00入住 / 11:00退房', address: '부산 해운대구 해운대해변로298번길 25 영무파라드호텔', notes: '先至海雲台飯店櫃檯寄放行李，輕裝出發。' },
+            { id: 'd1-3', category: '美食', name: '水邊最高豬肉湯飯 (수변최고돼지국밥)', time: '09:30 - 11:00', hours: '24小時營業', address: '부산 해운대구 달맞이길62번길 27', notes: '海雲台人氣早餐！推薦脖頸肉湯飯（항정국밥）。' },
+            { id: 'd1-4', category: '景點', name: 'SPA LAND 汗蒸幕 (新世界百貨 Centum City)', time: '11:30 - 15:00', hours: '09:00 - 22:00', ticket: '成人約 23,000 韓元 (可使用釜山Pass)', address: '부산 해운대구 센텀남대로 35 신세계백화점센텀시티점', notes: '補眠放鬆首選，必吃甜米釀與煙燻蛋。' },
+            { id: 'd1-5', category: '美食', name: '화담장어 광안점 (廣安里烤鰻魚)', time: '15:30 - 17:20', hours: '12:00 - 22:00', address: '부산 수영구 광남로 120 1층 101호', notes: '專人代烤新鮮海鰻，搭配紫蘇葉與特製醬料。' },
+            { id: 'd1-6', category: '景點', name: 'Yacht Holic 豪華遊艇煙火體驗', time: '18:00 - 19:30', hours: '依預約場次', ticket: '需事先線上預約 (約 30,000-40,000 韓元)', address: '부산 해운대구 해운대해변로 84 수영만요트경기장', notes: '海上欣賞廣安大橋夕陽與夜景、船上施放煙火。' },
+            { id: 'd1-7', category: '美食', name: '消夜：PURADAK CHICKEN (外送)', time: '20:30', hours: '12:00 - 24:00', address: '부산 해운대구 구남로41번길 46', notes: '炸雞界Prada！必點「黑蒜口味」與「青陽辣椒美乃滋」。' }
+          ],
+          [
+            { id: 'd2-1', category: '景點', name: '海雲台藍線公園 膠囊列車 (尾浦 ➔ 青沙浦)', time: '09:00', hours: '09:30 - 20:30', ticket: '2人座 35,000 韓元', address: '부산 해운대구 달맞이길62번길 13', notes: '由尾浦往青沙浦方向靠海視野較佳！若青沙浦起點較好買票也可視天氣調整。' },
+            { id: 'd2-2', category: '景點', name: '青沙浦天空步道 (청사포 다릿돌전망대)', time: '10:00', hours: '09:00 - 18:00', ticket: '免費入場', address: '부산 해운대구 중동 산3-9', notes: '漫步透明玻璃海上步道，拍完後搭海岸列車返回尾浦站（청사포정거장：부산광역시 해운대구 청사포로 116）。' },
+            { id: 'd2-3', category: '美食', name: '味贊王鹽烤肉 海雲台店 (맛찬들왕소금구이)', time: '11:30 - 12:50', hours: '11:30 - 23:00', address: '부산 해운대구 해운대로608번길 47 맛찬들왕소금구이 해운대점', notes: '3.5cm厚切熟成五花肉，全程專人代烤，大醬湯與石鍋飯必點。' },
+            { id: 'd2-4', category: '美食', name: '老虎冰淇淋大福 & 自然島鹽麵包', time: '13:10', hours: '09:00 - 21:00', address: '부산 해운대구 달맞이길62번길 38 115호', notes: '老虎大福(달맞이길62번길 38)與自然島鹽麵包(달맞이길62번길 12-2 1층)都在尾浦站旁，順路買去海邊走走或去 Busan X the SKY。' },
+            { id: 'd2-5', category: '美食', name: '海雲台31cm海鮮刀切麵', time: '17:00 - 18:00', hours: '11:00 - 21:00', address: '부산 해운대구 구남로41번길 46', notes: '滿滿貝類蛤蜊的超大碗公刀切麵，湯頭鮮甜。' },
+            { id: 'd2-6', category: '購物', name: '海雲台傳統市場 & 消夜採買', time: '18:10 - 19:30', hours: '09:00 - 22:00', address: '부산 해운대구 중동1로 42-16', notes: '地鐵海雲台站3號出口步行5分。必吃：古來思魚糕、糖餅、辣炒年糕、盲鰻。' }
+          ],
+          [
+            { id: 'd3-1', category: '景點', name: '影島海女村 (영도해녀촌)', time: '09:00 - 10:40', hours: '09:00 - 18:00', ticket: '免費入場 (餐飲自費)', address: '부산 영도구 중리남로 2-35 영도해녀문화전시관 1층', notes: '坐海邊吃現撈海膽紫菜飯捲與海鮮拉麵。' },
+            { id: 'd3-2', category: '景點', name: '白淺灘文化村 (흰여울문화마을)', time: '11:00 - 13:00', hours: '全天開放', ticket: '免費', address: '부산 영도구 영선동4가 605-3', notes: '釜山聖托里尼，沿著海岸懸崖步道拍照打卡。' },
+            { id: 'd3-3', category: '美食', name: '名聲一隻雞 (명성닭한마리)', time: '13:10 - 14:30', hours: '11:00 - 21:30', address: '부산 영도구 절영로 22 1층', notes: '影島在地溫補一隻雞，最後一定要加點刀切麵或煮粥。' },
+            { id: 'd3-4', category: '美食', name: 'Footbath Cafe View 足浴咖啡廳', time: '14:40 - 15:30', hours: '10:00 - 21:00', address: '부산 영도구 흰여울길', notes: '邊泡藥草足浴邊欣賞無敵海景（備案：Thrill on the Mug 或 P.ARK 咖啡廳）。' },
+            { id: 'd3-5', category: '美食', name: '廣安里 83獬豸烤肉 / 或 尾浦 HAEMAKKI 醬蟹', time: '17:30', hours: '16:00 - 23:00', address: '부산 수영구 민락본동로19번길 59 1층', notes: '83해치排隊名店；若想吃醬蟹可改去尾浦 해마끼간장게장 (해운대해변로298번길 24 2층)。' },
+            { id: 'd3-6', category: '購物', name: '逛樂天超市 & 消夜獵奇辣炒年糕(外送)', time: '19:30', hours: '10:00 - 23:00', address: '부산 부산진구 가야대로 772', notes: '採買韓國零食泡麵伴手禮，回飯店點獵奇辣炒年糕外送。' }
+          ],
+          [
+            { id: 'd4-1', category: '其他', name: '釜山醫美診所預約體驗', time: '10:00', address: '부산 부산진구 서면로', notes: '記得攜帶護照正本辦理退稅，術後注意防曬保濕。' },
+            { id: 'd4-2', category: '美食', name: '札嘎其市場 (100號攤吃螃蟹)', time: '12:30', hours: '08:00 - 21:00', address: '부산광역시 중구 자갈치해안로 52', notes: '1樓挑選帝王蟹/松葉蟹，2樓代客料理，記得確認好價格與重量。' },
+            { id: 'd4-3', category: '購物', name: '樂天超市 (光復店) & Olive Young 旗艦店', time: '14:30', hours: '10:30 - 22:00', address: '부산 중구 중앙대로 2 롯데백화점 광복점', notes: '南浦洞商圈一次買齊美妝保養品與零食，現場辦理退稅。' },
+            { id: 'd4-4', category: '美食', name: '西面 九號韓牛 (구호한우)', time: '18:30', hours: '16:00 - 23:00', address: '부산 부산진구 서전로 11 1층', notes: '頂級韓國和牛拼盤，入口即化的油花美味。' }
+          ],
+          [
+            { id: 'd5-1', category: '景點', name: '松島海上纜車 (송도해상케이블카)', time: '09:30', hours: '09:00 - 21:00', ticket: '水晶車廂來回約 22,000 韓元', address: '부산광역시 서구 송도해변로 171', notes: '推薦搭乘透明水晶車廂，橫越松島海水浴場上空。' },
+            { id: 'd5-2', category: '美食', name: '海底貝殼王國 (해저조개왕국)', time: '11:30', hours: '11:00 - 22:00', address: '부산광역시 서구 송도해변로 147-1', notes: '澎湃烤扇貝與起司海鮮鍋，海景第一排用餐。' },
+            { id: 'd5-3', category: '景點', name: '松島龍宮雲橋 (송도용궁구름다리)', time: '13:45', hours: '09:00 - 18:00', ticket: '門票 1,000 韓元', address: '부산 서구 암남동 620-53', notes: '連接岩南公園與東島的海上懸索橋，海景壯麗。' },
+            { id: 'd5-4', category: '購物', name: '國際市場 & BIFF廣場', time: '15:30', hours: '10:00 - 21:00', address: '부산 중구 구덕로 44 남포지하도상가', notes: 'BIFF廣場必吃堅果黑糖餅（씨앗호떡），逛街尋寶。' },
+            { id: 'd5-5', category: '美食', name: '三五亭蔘雞湯 (삼오정삼계탕)', time: '17:30', hours: '11:00 - 21:00', address: '부산 부산진구 서면로68번길 11', notes: '西面老字號人蔘雞湯，湯頭濃郁附贈人蔘酒。' }
+          ],
+          [
+            { id: 'd6-1', category: '景點', name: '甘川文化村 (감천문화마을)', time: '09:30', hours: '09:00 - 18:00', ticket: '免費入場 (地圖集章 2,000 韓元)', address: '부산 사하구 감내2로 203 감천문화마을안내센터', notes: '早點抵達避開人潮，必拍小王子與狐狸背影。' },
+            { id: 'd6-2', category: '美食', name: '李在模披薩 (이재모피자)', time: '11:50', hours: '11:00 - 21:00 (週日公休)', address: '부산 부산진구 중앙대로691번길 5', notes: '釜山傳奇起司披薩！餅皮邊緣充滿起司，建議開門前先抽號碼牌。' },
+            { id: 'd6-3', category: '購物', name: '西面咖啡廳 & 最後伴手禮採買', time: '13:30', hours: '11:00 - 16:00', address: '부산 부산진구 전포대로', notes: '田浦咖啡街喝杯手沖咖啡，確認行李箱空間與退稅單。' },
+            { id: 'd6-4', category: '美食', name: '本家安康魚故事 (辣燉安康魚) / 尾浦加醬蟹', time: '16:30', hours: '11:30 - 21:30', address: '부산 부산진구 서면로', notes: '回國前最後一頓豐盛韓式晚餐，結束後回飯店拿行李前往金海機場搭 22:10 ZE987 班機。' }
+          ]
+        ];
+
+        const itineraries = ref(JSON.parse(JSON.stringify(defaultItineraries)));
+        const currentDayItems = computed(() => itineraries.value[selectedDayIndex.value]);
+
+        const currentDayStartHotel = computed(() => {
+          if (selectedDayIndex.value === 0) return null;
+          const prevDayHotelIdx = days[selectedDayIndex.value - 1].hotelIndex;
+          return hotels.value[prevDayHotelIdx];
+        });
+
+        const estimateTransit = (fromLoc, toLoc) => {
+          const a = (fromLoc || '').toLowerCase();
+          const b = (toLoc || '').toLowerCase();
+          if (!a || !b) return { mode: 'transit', text: '約 20 分鐘', label: '地鐵/公車' };
+
+          const sameAreaPairs = [
+            ['尾浦', '青沙浦'], ['青沙浦', '尾浦'], ['味贊王', '老虎'], ['老虎', '鹽麵包'],
+            ['海雲台', '傳統市場'], ['海雲台', '31cm'], ['海女村', '白淺灘'],
+            ['札嘎其', '國際市場'], ['國際市場', 'biff'], ['松島海上纜車', '貝殼'], ['貝殼', '龍宮雲橋']
+          ];
+          for (const [k1, k2] of sameAreaPairs) {
+            if ((a.includes(k1) && b.includes(k2)) || (a.includes(k2) && b.includes(k1))) {
+              return { mode: 'walk', text: '步行約 8-12 分', label: '散步前往' };
+            }
+          }
+
+          if (a.includes('機場') || b.includes('機場') || a.includes('甘川') || b.includes('甘川') || a.includes('松島') || b.includes('松島')) {
+            return { mode: 'car', text: '車程約 25-35 分', label: '計程車/包車' };
+          }
+
+          return { mode: 'transit', text: '大眾運輸約 20 分', label: '地鐵/公車' };
+        };
+
+        const firstLegTransit = computed(() => {
+          if (!currentDayStartHotel.value || currentDayItems.value.length === 0) return { mode: 'transit', text: '' };
+          return estimateTransit(currentDayStartHotel.value.name, currentDayItems.value[0].name);
+        });
+
+        const getLegTransit = (fromItem, toItem) => {
+          return estimateTransit(fromItem.name + fromItem.address, toItem.name + toItem.address);
+        };
+
+        const getTransitIcon = (mode) => {
+          if (mode === 'walk') return 'fa-solid fa-person-walking';
+          if (mode === 'car') return 'fa-solid fa-car-side';
+          return 'fa-solid fa-train-subway';
+        };
+
+        const getGoogleMapUrl = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        const getNaverMapUrl = (query) => `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
+
+        const openGoogleMap = (item) => {
+          const target = item.address || item.name;
+          window.open(getGoogleMapUrl(target), '_blank');
+        };
+        const openNaverMap = (item) => {
+          const target = item.address || item.name;
+          window.open(getNaverMapUrl(target), '_blank');
+        };
+
+        const getCategoryBadge = (cat) => {
+          const map = {
+            '景點': 'bg-sky-100 text-sky-700',
+            '住宿': 'bg-indigo-100 text-indigo-700',
+            '美食': 'bg-amber-100 text-amber-700',
+            '購物': 'bg-pink-100 text-pink-700',
+            '航班': 'bg-cyan-100 text-cyan-700',
+            '其他': 'bg-slate-100 text-slate-700'
+          };
+          return map[cat] || 'bg-slate-100 text-slate-700';
+        };
+        const getCategoryIcon = (cat) => {
+          const map = {
+            '景點': 'fa-solid fa-camera-retro',
+            '住宿': 'fa-solid fa-bed',
+            '美食': 'fa-solid fa-utensils',
+            '購物': 'fa-solid fa-bag-shopping',
+            '航班': 'fa-solid fa-plane',
+            '其他': 'fa-solid fa-star'
+          };
+          return map[cat] || 'fa-solid fa-circle-dot';
+        };
+
+        // 新增 / 編輯 / 刪除行程
+        const showItineraryModal = ref(false);
+        const isEditing = ref(false);
+        const formItinerary = ref({
+          id: '', category: '景點', name: '', time: '', hours: '', ticket: '', address: '', notes: ''
+        });
+
+        const openAddModal = () => {
+          isEditing.value = false;
+          formItinerary.value = {
+            id: 'item-' + Date.now(),
+            category: '景點',
+            name: '',
+            time: '',
+            hours: '',
+            ticket: '',
+            address: '',
+            notes: ''
+          };
+          showItineraryModal.value = true;
+        };
+
+        const openEditModal = (item) => {
+          isEditing.value = true;
+          formItinerary.value = { ...item };
+          showItineraryModal.value = true;
+        };
+
+        const saveItinerary = () => {
+          if (!formItinerary.value.name.trim()) {
+            alert('請輸入行程名稱！');
+            return;
+          }
+          const list = itineraries.value[selectedDayIndex.value];
+          if (isEditing.value) {
+            const idx = list.findIndex(i => i.id === formItinerary.value.id);
+            if (idx !== -1) list[idx] = { ...formItinerary.value };
+          } else {
+            list.push({ ...formItinerary.value });
+          }
+          showItineraryModal.value = false;
+          saveAllData();
+        };
+
+        const confirmDeleteItinerary = () => {
+          if (confirm(`確定要刪除「${formItinerary.value.name}」這個行程嗎？刪除後無法復原。`)) {
+            const list = itineraries.value[selectedDayIndex.value];
+            itineraries.value[selectedDayIndex.value] = list.filter(i => i.id !== formItinerary.value.id);
+            showItineraryModal.value = false;
+            saveAllData();
+          }
+        };
+
+        // 拖曳排序
+        const itineraryListRef = ref(null);
+        let sortableInstance = null;
+
+        const initSortable = () => {
+          if (sortableInstance) sortableInstance.destroy();
+          if (!itineraryListRef.value) return;
+
+          sortableInstance = Sortable.create(itineraryListRef.value, {
+            animation: 200,
+            delay: 120,
+            delayOnTouchOnly: true,
+            ghostClass: 'sortable-ghost',
+            dragClass: 'sortable-drag',
+            onEnd: (evt) => {
+              const list = itineraries.value[selectedDayIndex.value];
+              const movedItem = list.splice(evt.oldIndex, 1)[0];
+              list.splice(evt.newIndex, 0, movedItem);
+              saveAllData();
+            }
+          });
+        };
+
+        watch(selectedDayIndex, async () => {
+          await nextTick();
+          initSortable();
+        });
+
+        // 購物清單
+        const shoppingList = ref([
+          { id: 's1', name: '自然島鹽麵包 (자연도소금빵)', image: '', bought: false },
+          { id: 's2', name: 'Olive Young 貝果餅乾 & 面膜', image: '', bought: false },
+          { id: 's3', name: '古來思魚糕禮盒', image: '', bought: false }
+        ]);
+        const showShoppingModal = ref(false);
+        const newShopItem = ref({ name: '', image: '' });
+
+        const compressImageToBase64 = (file, maxWidth = 800, callback) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const scale = Math.min(1, maxWidth / img.width);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              callback(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+
+        const handleShopImageUpload = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          compressImageToBase64(file, 600, (base64) => {
+            newShopItem.value.image = base64;
+          });
+        };
+
+        const addShoppingItem = () => {
+          if (!newShopItem.value.name.trim()) {
+            alert('請輸入商品名稱！');
+            return;
+          }
+          shoppingList.value.unshift({
+            id: 'shop-' + Date.now(),
+            name: newShopItem.value.name,
+            image: newShopItem.value.image,
+            bought: false
+          });
+          newShopItem.value = { name: '', image: '' };
+          showShoppingModal.value = false;
+          saveAllData();
+        };
+
+        const deleteShoppingItem = (id) => {
+          if (confirm('確定要移除這項商品嗎？')) {
+            shoppingList.value = shoppingList.value.filter(i => i.id !== id);
+            saveAllData();
+          }
+        };
+
+        // 花費記帳
+        const expenses = ref([
+          { id: 'e1', category: '交通', name: '機場至海雲台計程車', date: '6/16 (三) Day 1', amount: 35000, payment: '現金', note: '車程約1.5小時' },
+          { id: 'e2', category: '飲食', name: '水邊最高豬肉湯飯', date: '6/16 (三) Day 1', amount: 22000, payment: '信用卡', note: '2人份' }
+        ]);
+        const showExpenseModal = ref(false);
+        const newExpense = ref({
+          category: '飲食', name: '', date: '', amount: null, payment: '信用卡', note: ''
+        });
+
+        const openExpenseModal = () => {
+          newExpense.value = {
+            category: '飲食',
+            name: '',
+            date: currentDay.value.fullDate,
+            amount: null,
+            payment: '信用卡',
+            note: ''
+          };
+          showExpenseModal.value = true;
+        };
+
+        const addExpense = () => {
+          if (!newExpense.value.name.trim() || !newExpense.value.amount) {
+            alert('請填寫項目名稱與韓幣金額！');
+            return;
+          }
+          expenses.value.unshift({
+            id: 'exp-' + Date.now(),
+            ...newExpense.value
+          });
+          showExpenseModal.value = false;
+          saveAllData();
+        };
+
+        const deleteExpense = (id) => {
+          if (confirm('確定要刪除這筆花費嗎？')) {
+            expenses.value = expenses.value.filter(e => e.id !== id);
+            saveAllData();
+          }
+        };
+
+        const totalExpenseKrw = computed(() => {
+          return expenses.value.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+        });
+
+        const getExpenseIcon = (cat) => {
+          const map = {
+            '交通': 'fa-solid fa-taxi',
+            '飲食': 'fa-solid fa-bowl-food',
+            '住宿': 'fa-solid fa-hotel',
+            '門票': 'fa-solid fa-ticket',
+            '購物': 'fa-solid fa-bag-shopping',
+            '其他': 'fa-solid fa-receipt'
+          };
+          return map[cat] || 'fa-solid fa-coins';
+        };
+
+        // 更換橫幅圖片並自動延伸底色
+        const handleBannerUpload = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          compressImageToBase64(file, 1920, (base64) => {
+            bannerImage.value = base64;
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = 50;
+              canvas.height = 50;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, 50, 50);
+              const data = ctx.getImageData(10, 45, 30, 4).data;
+              let r = 0, g = 0, b = 0, count = 0;
+              for (let i = 0; i < data.length; i += 4) {
+                r += data[i]; g += data[i+1]; b += data[i+2]; count++;
+              }
+              r = Math.round((r / count) * 0.25 + 255 * 0.75);
+              g = Math.round((g / count) * 0.25 + 255 * 0.75);
+              b = Math.round((b / count) * 0.25 + 255 * 0.75);
+              themeBgColor.value = `rgb(${r}, ${g}, ${b})`;
+              document.documentElement.style.setProperty('--bg-ocean-tint', themeBgColor.value);
+              saveAllData();
+            };
+            img.src = base64;
+          });
+        };
+
+        const STORAGE_KEY = 'BUSAN_TRIP_APP_V2';
+        const saveAllData = () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              itineraries: itineraries.value,
+              shoppingList: shoppingList.value,
+              expenses: expenses.value,
+              bannerImage: bannerImage.value,
+              themeBgColor: themeBgColor.value
+            }));
+          } catch (err) {
+            console.warn('儲存空間已滿', err);
+          }
+        };
+
+        const loadSavedData = () => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed.itineraries) itineraries.value = parsed.itineraries;
+            if (parsed.shoppingList) shoppingList.value = parsed.shoppingList;
+            if (parsed.expenses) expenses.value = parsed.expenses;
+            if (parsed.bannerImage) bannerImage.value = parsed.bannerImage;
+            if (parsed.themeBgColor) {
+              themeBgColor.value = parsed.themeBgColor;
+              document.documentElement.style.setProperty('--bg-ocean-tint', parsed.themeBgColor);
+            }
+          } catch (err) {
+            console.warn('讀取本機資料失敗', err);
+          }
+        };
+
+        const fetchLiveWeatherAndRate = async () => {
+          try {
+            const wRes = await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.1796&longitude=129.0756&current=temperature_2m,apparent_temperature,weather_code&timezone=Asia%2FSeoul');
+            const wData = await wRes.json();
+            if (wData.current) {
+              const code = wData.current.weather_code;
+              weather.value.temp = Math.round(wData.current.temperature_2m);
+              weather.value.apparent = Math.round(wData.current.apparent_temperature);
+              if (code === 0) {
+                weather.value.desc = '晴朗無雲';
+                weather.value.icon = 'fa-solid fa-sun text-amber-400';
+              } else if (code <= 3) {
+                weather.value.desc = '晴時多雲';
+                weather.value.icon = 'fa-solid fa-cloud-sun text-amber-400';
+              } else if (code >= 71 && code <= 77) {
+                weather.value.desc = '下雪';
+                weather.value.icon = 'fa-solid fa-snowflake text-sky-400';
+              } else if (code >= 51) {
+                weather.value.desc = '有雨';
+                weather.value.icon = 'fa-solid fa-cloud-rain text-sky-500';
+              } else {
+                weather.value.desc = '多雲時陰';
+                weather.value.icon = 'fa-solid fa-cloud text-slate-400';
+              }
+            }
+          } catch (e) {}
+
+          try {
+            const rRes = await fetch('https://open.er-api.com/v6/latest/KRW');
+            const rData = await rRes.json();
+            if (rData.rates && rData.rates.TWD) {
+              krwToTwdRate.value = Number(rData.rates.TWD.toFixed(4));
+            }
+          } catch (e) {}
+        };
+
+        onMounted(() => {
+          loadSavedData();
+          initSortable();
+          fetchLiveWeatherAndRate();
+        });
+
+        return {
+          tabs, activeTab, currentTabTitle,
+          themeBgColor, bannerImage, handleBannerUpload,
+          weather, krwToTwdRate, calcKrw, calculatedTwd,
+          hotels, days, selectedDayIndex, currentDay, currentDayItems, currentDayStartHotel,
+          firstLegTransit, getLegTransit, getTransitIcon,
+          getGoogleMapUrl, getNaverMapUrl, openGoogleMap, openNaverMap,
+          getCategoryBadge, getCategoryIcon,
+          itineraryListRef, showItineraryModal, isEditing, formItinerary,
+          openAddModal, openEditModal, saveItinerary, confirmDeleteItinerary,
+          shoppingList, showShoppingModal, newShopItem, handleShopImageUpload, addShoppingItem, deleteShoppingItem, saveAllData,
+          expenses, showExpenseModal, newExpense, openExpenseModal, addExpense, deleteExpense, totalExpenseKrw, getExpenseIcon
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
