@@ -17,17 +17,25 @@
 
   <style>
     :root {
-      /* 延伸自圖片中的釜山海天一色天藍基調 */
-      --bg-ocean-tint: #eaf5fc;
+      --bg-ocean-tint: #e8f5fc;
+      --bg-sand-tint: #fdf6e9;
       --sky-primary: #38bdf8;
       --sky-deep: #0284c7;
     }
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
-      background-color: var(--bg-ocean-tint);
+      /* 外部大背景：天空藍漸層到陽光沙灘色 */
+      background: linear-gradient(180deg, #cbe9fa 0%, #e8f5fc 45%, #faeed9 85%, #f5e2c4 100%);
       color: #334155;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+    }
+    /* App 主容器海灘漸層與細沙質感背景 */
+    .busan-beach-bg {
+      background: 
+        radial-gradient(circle at 15% 25%, rgba(255, 255, 255, 0.7) 0%, transparent 45%),
+        radial-gradient(circle at 85% 60%, rgba(186, 230, 253, 0.45) 0%, transparent 50%),
+        linear-gradient(180deg, #eaf6fd 0%, #f1f9fe 52%, #fcf5e8 82%, #f8ebd5 100%);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -49,7 +57,7 @@
       position: absolute;
       width: 18px;
       height: 18px;
-      background-color: var(--bg-ocean-tint);
+      background-color: #eef7fd;
       border-radius: 9999px;
       top: 50%;
       transform: translateY(-50%);
@@ -59,18 +67,19 @@
   </style>
 </head>
 <body class="min-h-screen flex justify-center">
-  <div id="app" class="w-full max-w-md min-h-screen relative pb-24 shadow-2xl shadow-sky-900/5" :style="{ backgroundColor: themeBgColor }">
+  <div id="app" class="w-full max-w-md min-h-screen relative pb-28 shadow-2xl shadow-sky-900/10 busan-beach-bg overflow-x-hidden">
     
-    <!-- ==================== 頁首 Banner 區塊 (高度 250px，滿版放入專屬圖片) ==================== -->
-    <header class="relative w-full h-[250px] overflow-hidden select-none bg-[#7ec4f4]">
-      <!-- 滿版橫幅圖片：對齊人物笑臉與 BUSAN 字樣 -->
+    <!-- ==================== 頁首 Banner 區塊 (完整比例露出全員，不裁切、不限高度) ==================== -->
+    <header class="relative w-full overflow-hidden select-none bg-[#7ec4f4]">
+      <!-- 完整呈現整張圖片，讓四位家人與海鷗、廣安大橋完全露出來 -->
       <img 
         :src="bannerImage" 
         alt="Busan Family Banner" 
-        class="w-full h-full object-cover object-[center_22%] transition-all duration-500"
+        class="w-full h-auto block object-contain transition-all duration-500"
       />
-      <!-- 柔和上下漸層遮罩，保留圖片清晰度並讓懸浮按鈕與文字清楚 -->
-      <div class="absolute inset-0 bg-gradient-to-b from-sky-950/35 via-transparent to-sky-950/30 pointer-events-none"></div>
+      <!-- 僅在最頂部與最底部加極淡保護層，完全不遮擋人物臉部 -->
+      <div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-sky-950/35 to-transparent pointer-events-none"></div>
+      <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-sky-950/35 to-transparent pointer-events-none"></div>
 
       <!-- 左上角極簡日期標籤與右上角更換橫幅按鈕 -->
       <div class="absolute top-3.5 left-4 right-4 flex justify-between items-start text-white">
@@ -80,7 +89,6 @@
           </span>
         </div>
 
-        <!-- 更換頁首圖片按鈕 -->
         <label class="cursor-pointer bg-sky-900/35 hover:bg-sky-900/55 backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-full border border-white/40 transition flex items-center gap-1.5 shadow-sm" title="更換橫幅圖片">
           <i class="fa-regular fa-image"></i>
           <span class="text-[11px]">換橫幅</span>
@@ -89,7 +97,7 @@
       </div>
 
       <!-- 右下方懸浮分頁導覽列 (ICON 橫向呈現於頁首右下方，浮在圖片上方) -->
-      <nav class="absolute bottom-9 right-4 z-20 flex items-center gap-2 bg-white/85 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-white/90">
+      <nav class="absolute bottom-9 right-4 z-20 flex items-center gap-2 bg-white/88 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-white">
         <button 
           v-for="tab in tabs" 
           :key="tab.id"
@@ -106,14 +114,20 @@
     </header>
 
     <!-- ==================== 主內容區域 (底部圓弧銜接 + 負邊距向上重疊) ==================== -->
-    <main 
-      class="relative z-10 -mt-6 rounded-t-[28px] px-4 pt-5 pb-8 transition-colors duration-300 shadow-[0_-4px_20px_rgba(14,165,233,0.08)]"
-      :style="{ backgroundColor: themeBgColor }"
-    >
-      <!-- 分頁標題指示器 -->
-      <div class="flex items-center justify-between mb-3 px-1">
+    <main class="relative z-10 -mt-6 rounded-t-[28px] px-4 pt-5 pb-12 busan-beach-bg shadow-[0_-6px_24px_rgba(14,165,233,0.12)]">
+      
+      <!-- 可愛釜山海洋裝飾：右上角飛翔海鷗 SVG -->
+      <svg class="absolute top-3 right-5 w-14 h-8 text-sky-400/50 pointer-events-none" viewBox="0 0 80 40" fill="none">
+        <path d="M5 22 Q 18 10 28 22 Q 38 10 51 22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M46 12 Q 55 4 62 12 Q 69 4 77 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+
+      <!-- 分頁標題指示器 (加入可愛貝殼小圖示) -->
+      <div class="flex items-center justify-between mb-3 px-1 relative z-10">
         <div class="flex items-center gap-2">
-          <span class="w-1.5 h-4 rounded-full bg-sky-500"></span>
+          <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-500 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-umbrella-beach"></i>
+          </span>
           <h2 class="text-base font-bold text-slate-800 tracking-wide">{{ currentTabTitle }}</h2>
         </div>
         <span class="text-[11px] text-slate-400 font-medium" v-if="activeTab === 'itinerary'">
@@ -122,7 +136,7 @@
       </div>
 
       <!-- ==================== TAB 1: 每日行程表 ==================== -->
-      <section v-show="activeTab === 'itinerary'">
+      <section v-show="activeTab === 'itinerary'" class="relative z-10">
         <!-- 橫向滑動日期選單 (星期字體比日期數字大，上下排列) -->
         <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-2">
           <button
@@ -142,7 +156,7 @@
         </div>
 
         <!-- 每日行程上方：當地即時天氣資訊 -->
-        <div class="bg-gradient-to-r from-sky-500/10 via-white/95 to-cyan-500/10 backdrop-blur-sm border border-sky-200/70 rounded-2xl p-3.5 mb-4 flex items-center justify-between shadow-sm">
+        <div class="bg-gradient-to-r from-sky-500/10 via-white/95 to-amber-500/10 backdrop-blur-sm border border-sky-200/70 rounded-2xl p-3.5 mb-4 flex items-center justify-between shadow-sm">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-sky-100/80 flex items-center justify-center text-sky-500 text-xl">
               <i :class="weather.icon"></i>
@@ -164,7 +178,7 @@
         </div>
 
         <!-- 第一個行程的出發交通提示 (由前一日住的飯店出發計算) -->
-        <div v-if="currentDayStartHotel && currentDayItems.length > 0 && currentDayItems[0].category !== '航班'" class="flex items-center justify-center gap-2 text-[11px] text-slate-500 my-2 px-3 py-1.5 rounded-full bg-white/80 border border-sky-100 w-fit mx-auto">
+        <div v-if="currentDayStartHotel && currentDayItems.length > 0 && currentDayItems[0].category !== '航班'" class="flex items-center justify-center gap-2 text-[11px] text-slate-500 my-2 px-3 py-1.5 rounded-full bg-white/85 border border-sky-100 w-fit mx-auto shadow-2xs">
           <i class="fa-solid fa-hotel text-sky-400"></i>
           <span>從前晚住宿「{{ currentDayStartHotel.name }}」出發</span>
           <span class="text-slate-300">|</span>
@@ -226,7 +240,7 @@
               </p>
             </div>
 
-            <!-- 一般行程卡片 (景點、住宿、美食、購物、其他) -->
+            <!-- 一般行程卡片 -->
             <div 
               v-else
               @click="openGoogleMap(item)"
@@ -308,7 +322,7 @@
       </section>
 
       <!-- ==================== TAB 2: 資訊 ==================== -->
-      <section v-show="activeTab === 'info'" class="space-y-4">
+      <section v-show="activeTab === 'info'" class="space-y-4 relative z-10">
         
         <!-- 1. 匯率換算 -->
         <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-sky-100">
@@ -353,7 +367,6 @@
             <i class="fa-solid fa-plane text-sky-500"></i>航班資訊
           </h3>
 
-          <!-- 去程 -->
           <div class="relative bg-white rounded-2xl p-4 shadow-sm border border-sky-100 overflow-hidden">
             <div class="ticket-notch-left"></div>
             <div class="ticket-notch-right"></div>
@@ -386,7 +399,6 @@
             </div>
           </div>
 
-          <!-- 回程 -->
           <div class="relative bg-white rounded-2xl p-4 shadow-sm border border-sky-100 overflow-hidden">
             <div class="ticket-notch-left"></div>
             <div class="ticket-notch-right"></div>
@@ -445,7 +457,7 @@
           </div>
         </div>
 
-        <!-- 4. 租車 / 機場包車接送資訊 -->
+        <!-- 4. 租車 / 接送資訊 -->
         <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-sky-100">
           <div class="flex justify-between items-center mb-2">
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -461,8 +473,8 @@
           </p>
         </div>
 
-        <!-- 5. 緊急醫療與求助聯絡 -->
-        <div class="bg-rose-50/80 rounded-2xl p-4 border border-rose-200/80">
+        <!-- 5. 緊急醫療 -->
+        <div class="bg-rose-50/85 rounded-2xl p-4 border border-rose-200/80">
           <h3 class="text-sm font-bold text-rose-800 mb-2.5 flex items-center gap-2">
             <i class="fa-solid fa-kit-medical text-rose-500"></i>韓國緊急聯絡資訊
           </h3>
@@ -493,7 +505,7 @@
       </section>
 
       <!-- ==================== TAB 3: 購物清單 ==================== -->
-      <section v-show="activeTab === 'shopping'">
+      <section v-show="activeTab === 'shopping'" class="relative z-10">
         <div v-if="shoppingList.length === 0" class="text-center py-12 text-slate-400 text-sm">
           點擊右下角「＋」新增釜山必買清單！
         </div>
@@ -540,46 +552,148 @@
         </button>
       </section>
 
-      <!-- ==================== TAB 4: 花費記帳 ==================== -->
-      <section v-show="activeTab === 'expenses'" class="space-y-4">
+      <!-- ==================== TAB 4: 花費記帳 + 多人分帳自動結算 ==================== -->
+      <section v-show="activeTab === 'expenses'" class="space-y-4 relative z-10">
+        <!-- 1. 頂部總花費卡片 (韓幣 + 同步換算台幣) -->
         <div class="bg-gradient-to-br from-sky-500 to-cyan-600 rounded-2xl p-5 text-white shadow-lg shadow-sky-500/25">
           <div class="flex justify-between items-center">
             <span class="text-xs text-sky-100 tracking-wider">釜山之旅總花費</span>
             <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">共 {{ expenses.length }} 筆</span>
           </div>
-          <div class="text-3xl font-extrabold mt-2 tracking-tight font-mono">
-            ₩ {{ totalExpenseKrw.toLocaleString() }}
+          <div class="flex items-baseline gap-2.5 mt-2">
+            <span class="text-3xl font-extrabold tracking-tight font-mono">₩ {{ totalExpenseKrw.toLocaleString() }}</span>
+            <span class="text-sm font-bold text-amber-200 bg-white/15 px-2.5 py-0.5 rounded-lg">
+              ≈ NT$ {{ toTwd(totalExpenseKrw) }}
+            </span>
           </div>
-          <div class="text-xs text-sky-100 mt-1">
-            約合新台幣 <span class="font-bold text-white">NT$ {{ Math.round(totalExpenseKrw * krwToTwdRate).toLocaleString() }}</span>
+          <div class="text-[11px] text-sky-100 mt-1.5">
+            目前參考匯率：1 KRW ≈ {{ krwToTwdRate }} TWD
           </div>
         </div>
 
+        <!-- 2. 旅行成員設定 (可編輯名字或新增成員) -->
+        <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-sky-100">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-users text-sky-500"></i>旅伴分帳成員 (點擊可改名)
+            </h3>
+            <button @click="addMember" class="text-[11px] text-sky-600 font-bold bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition">
+              <i class="fa-solid fa-user-plus mr-1"></i>新增成員
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <div 
+              v-for="(m, idx) in members" 
+              :key="idx"
+              class="flex items-center gap-1.5 bg-sky-50/90 border border-sky-200/80 px-2.5 py-1.5 rounded-xl text-xs"
+            >
+              <span class="w-5 h-5 rounded-full bg-sky-500 text-white text-[10px] font-bold flex items-center justify-center">
+                {{ m.slice(0, 1) }}
+              </span>
+              <input 
+                v-model="members[idx]" 
+                @change="saveAllData"
+                class="w-14 bg-transparent font-bold text-slate-700 focus:outline-none focus:border-b focus:border-sky-500"
+              />
+              <button v-if="members.length > 2" @click="removeMember(idx)" class="text-slate-400 hover:text-rose-500 ml-0.5">
+                <i class="fa-solid fa-xmark text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 個人墊付統計 & 最終結算建議 (誰付給誰多少錢) -->
+        <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-amber-200/80">
+          <h3 class="text-xs font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+            <i class="fa-solid fa-scale-balanced text-amber-500"></i>成員花費統計與最終結算
+          </h3>
+
+          <!-- 每人墊付與應分攤明細 -->
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <div v-for="stat in memberStats" :key="stat.name" class="bg-slate-50/90 rounded-xl p-2.5 border border-slate-100">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-slate-800">{{ stat.name }}</span>
+                <span 
+                  class="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  :class="stat.net >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+                >
+                  {{ stat.net >= 0 ? '應收' : '應付' }}
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                已墊付：₩{{ Math.round(stat.paid).toLocaleString() }}
+              </div>
+              <div class="text-[11px] text-slate-500">
+                應分攤：₩{{ Math.round(stat.share).toLocaleString() }}
+              </div>
+              <div class="text-xs font-bold mt-1 font-mono" :class="stat.net >= 0 ? 'text-emerald-600' : 'text-rose-600'">
+                {{ stat.net >= 0 ? '+' : '-' }}₩{{ Math.abs(Math.round(stat.net)).toLocaleString() }}
+                <span class="text-[10px] font-normal text-slate-400">(NT${{ toTwd(Math.abs(stat.net)) }})</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 最終結算轉帳路徑 -->
+          <div class="bg-amber-50/80 rounded-xl p-3 border border-amber-200/70">
+            <div class="text-[11px] font-bold text-amber-800 mb-2">
+              <i class="fa-solid fa-hand-holding-dollar mr-1"></i>結算轉帳建議 (誰該付給誰)：
+            </div>
+            <div v-if="settlements.length === 0" class="text-xs text-slate-500 text-center py-1">
+              目前帳目已完全平衡，無需互相轉帳！
+            </div>
+            <div v-else class="space-y-1.5">
+              <div 
+                v-for="(s, i) in settlements" 
+                :key="i"
+                class="bg-white rounded-lg px-3 py-2 flex items-center justify-between text-xs shadow-2xs"
+              >
+                <div class="flex items-center gap-1.5 font-bold">
+                  <span class="text-rose-600">{{ s.from }}</span>
+                  <i class="fa-solid fa-arrow-right text-[10px] text-slate-400"></i>
+                  <span class="text-emerald-600">{{ s.to }}</span>
+                </div>
+                <div class="text-right font-mono">
+                  <span class="font-extrabold text-slate-800">₩{{ s.amountKrw.toLocaleString() }}</span>
+                  <span class="text-[11px] text-sky-600 font-bold ml-1.5">(NT${{ s.amountTwd }})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 花費明細列表 (韓幣 + 旁邊同步顯示台幣) -->
         <div class="space-y-2.5">
+          <div class="text-xs font-bold text-slate-700 px-1">花費紀錄明細</div>
           <div 
             v-for="exp in expenses" 
             :key="exp.id"
             class="bg-white/95 rounded-2xl p-3.5 shadow-sm border border-sky-100 flex items-center justify-between"
           >
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold flex-shrink-0">
                 <i :class="getExpenseIcon(exp.category)"></i>
               </div>
               <div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-bold text-slate-800">{{ exp.name }}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 font-bold">
+                    {{ exp.payer || members[0] }}先付
+                  </span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">{{ exp.payment }}</span>
                 </div>
                 <div class="text-[11px] text-slate-400 mt-0.5">
                   {{ exp.date }} • {{ exp.category }}
-                  <span v-if="exp.note"> • {{ exp.note }}</span>
+                  <span v-if="exp.splitBetween && exp.splitBetween.length">
+                    • 分攤：{{ exp.splitBetween.length === members.length ? '全員平分' : exp.splitBetween.join('、') }}
+                  </span>
                 </div>
+                <div v-if="exp.note" class="text-[10px] text-slate-400 mt-0.5">備註：{{ exp.note }}</div>
               </div>
             </div>
-            <div class="text-right flex items-center gap-2">
+            <div class="text-right flex items-center gap-2 flex-shrink-0">
               <div>
                 <div class="text-sm font-bold text-slate-800 font-mono">₩{{ Number(exp.amount).toLocaleString() }}</div>
-                <div class="text-[10px] text-slate-400">≈ NT${{ Math.round(exp.amount * krwToTwdRate) }}</div>
+                <div class="text-[11px] font-bold text-sky-600">≈ NT$ {{ toTwd(exp.amount) }}</div>
               </div>
               <button @click="deleteExpense(exp.id)" class="text-slate-300 hover:text-rose-500 p-1">
                 <i class="fa-solid fa-trash-can text-xs"></i>
@@ -588,6 +702,7 @@
           </div>
         </div>
 
+        <!-- 右下角「＋」新增花費懸浮按鈕 -->
         <button 
           @click="openExpenseModal"
           class="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-500/40 flex items-center justify-center text-xl transition-transform active:scale-90"
@@ -596,6 +711,26 @@
           <i class="fa-solid fa-plus"></i>
         </button>
       </section>
+
+      <!-- ==================== 頁面底部可愛沙灘海浪與貝殼海星插畫裝飾 ==================== -->
+      <div class="mt-10 pt-4 text-center relative select-none pointer-events-none">
+        <!-- 貝殼、海星與海浪裝飾插畫 -->
+        <div class="flex items-center justify-center gap-5 text-amber-500/70 mb-2">
+          <!-- 貝殼 SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3C7.5 3 4 6.5 4 11c0 3.2 2.1 6.1 5 7.2L10 21h4l1-2.8c2.9-1.1 5-4 5-7.2 0-4.5-3.5-8-8-8zm0 2c.6 0 1.2.1 1.7.2L12 13l-1.7-7.8c.5-.1 1.1-.2 1.7-.2zm-3.5.9L10.8 14 6.2 9.5c.5-1.5 1.3-2.7 2.3-3.6zm7 0c1 .9 1.8 2.1 2.3 3.6L13.2 14l2.3-8.1z"/>
+          </svg>
+          <span class="text-[11px] tracking-[0.25em] text-sky-700/60 font-semibold">HAEUNDAE • GWANGALLI • BUSAN</span>
+          <!-- 海星 SVG -->
+          <svg class="w-6 h-6 text-rose-400/70" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.2 6.8.9-5 4.7 1.3 6.8L12 17.3l-6 3.3 1.3-6.8-5-4.7 6.8-.9L12 2z"/>
+          </svg>
+        </div>
+        <!-- 雙層海浪波紋 -->
+        <svg class="w-full h-7 text-sky-300/45" viewBox="0 0 400 30" preserveAspectRatio="none">
+          <path d="M0 15 Q 25 5 50 15 T 100 15 T 150 15 T 200 15 T 250 15 T 300 15 T 350 15 T 400 15 L 400 30 L 0 30 Z" fill="currentColor"/>
+        </svg>
+      </div>
     </main>
 
     <!-- ==================== MODAL 1: 新增 / 編輯行程視窗 ==================== -->
@@ -703,11 +838,11 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL 3: 新增花費視窗 ==================== -->
+    <!-- ==================== MODAL 3: 新增花費視窗 (含誰付錢、怎麼平分、即時台幣換算) ==================== -->
     <div v-if="showExpenseModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-4">
-          <h3 class="text-base font-bold text-slate-800">新增旅遊花費</h3>
+          <h3 class="text-base font-bold text-slate-800">新增旅遊花費與分帳</h3>
           <button @click="showExpenseModal = false" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
             <i class="fa-solid fa-xmark"></i>
           </button>
@@ -735,13 +870,26 @@
 
           <div>
             <label class="font-bold text-slate-600 block mb-1">項目名稱 *</label>
-            <input v-model="newExpense.name" type="text" placeholder="例如：水邊最高豬肉湯飯" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+            <input v-model="newExpense.name" type="text" placeholder="例如：味贊王鹽烤肉" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+
+          <!-- 韓幣金額 + 即時自動換算台幣預覽 -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="font-bold text-slate-600">金額 (韓幣 KRW) *</label>
+              <span v-if="newExpense.amount" class="text-[11px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full">
+                即時換算 ≈ NT$ {{ toTwd(newExpense.amount) }}
+              </span>
+            </div>
+            <input v-model.number="newExpense.amount" type="number" placeholder="輸入韓幣金額，例如 65000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-mono text-sm font-bold" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="font-bold text-slate-600 block mb-1">金額 (韓幣 KRW) *</label>
-              <input v-model.number="newExpense.amount" type="number" placeholder="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-mono" />
+              <label class="font-bold text-slate-600 block mb-1">誰先墊付 (付款人)</label>
+              <select v-model="newExpense.payer" class="w-full bg-sky-50 border border-sky-200 rounded-xl px-3 py-2.5 font-bold text-sky-800">
+                <option v-for="m in members" :key="m" :value="m">{{ m }}</option>
+              </select>
             </div>
             <div>
               <label class="font-bold text-slate-600 block mb-1">付款方式</label>
@@ -752,12 +900,45 @@
             </div>
           </div>
 
+          <!-- 怎麼平分 (勾選參與分攤成員) -->
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <div class="flex justify-between items-center mb-2">
+              <label class="font-bold text-slate-700">參與平分成員 (可複選)</label>
+              <button 
+                type="button"
+                @click="newExpense.splitBetween = [...members]" 
+                class="text-[11px] text-sky-600 font-bold hover:underline"
+              >
+                全選平分
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                v-for="m in members"
+                :key="m"
+                @click="toggleSplitMember(m)"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5"
+                :class="newExpense.splitBetween.includes(m) 
+                  ? 'bg-sky-500 text-white border-sky-500 shadow-2xs' 
+                  : 'bg-white text-slate-500 border-slate-200'"
+              >
+                <i :class="newExpense.splitBetween.includes(m) ? 'fa-solid fa-check' : 'fa-regular fa-circle'"></i>
+                <span>{{ m }}</span>
+              </button>
+            </div>
+            <div v-if="newExpense.amount && newExpense.splitBetween.length > 0" class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-200/70">
+              每人平均分攤：<span class="font-bold text-slate-800 font-mono">₩{{ Math.round(newExpense.amount / newExpense.splitBetween.length).toLocaleString() }}</span>
+              <span class="text-sky-600 font-bold ml-1">(≈ NT$ {{ toTwd(newExpense.amount / newExpense.splitBetween.length) }})</span>
+            </div>
+          </div>
+
           <div>
             <label class="font-bold text-slate-600 block mb-1">備註</label>
             <input v-model="newExpense.note" type="text" placeholder="選填備註" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
           </div>
         </div>
-        <button @click="addExpense" class="w-full mt-5 py-3 rounded-xl bg-sky-500 text-white font-bold text-xs shadow-md">
+        <button @click="addExpense" class="w-full mt-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shadow-md">
           儲存花費紀錄
         </button>
       </div>
@@ -768,7 +949,7 @@
   <script>
     const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
 
-    // 直接綁定你上傳的釜山海畔全家福圖片
+    // 綁定你提供的釜山海畔全家歡樂自拍圖片
     const DEFAULT_BANNER_IMAGE = './釜山海畔全家歡樂自拍.png';
 
     createApp({
@@ -777,13 +958,11 @@
           { id: 'itinerary', label: '每日行程表', icon: 'fa-solid fa-location-dot' },
           { id: 'info', label: '資訊', icon: 'fa-solid fa-info' },
           { id: 'shopping', label: '購物清單', icon: 'fa-solid fa-basket-shopping' },
-          { id: 'expenses', label: '花費', icon: 'fa-solid fa-sack-dollar' }
+          { id: 'expenses', label: '花費與分帳', icon: 'fa-solid fa-sack-dollar' }
         ];
         const activeTab = ref('itinerary');
         const currentTabTitle = computed(() => tabs.find(t => t.id === activeTab.value)?.label || '');
 
-        // 延伸圖片天藍色系的整體網頁底色
-        const themeBgColor = ref('#eaf5fc');
         const bannerImage = ref(DEFAULT_BANNER_IMAGE);
 
         const weather = ref({
@@ -793,9 +972,11 @@
           icon: 'fa-solid fa-sun text-amber-400'
         });
 
+        // 匯率與韓幣轉台幣小工具
         const krwToTwdRate = ref(0.0235);
         const calcKrw = ref(10000);
-        const calculatedTwd = computed(() => Math.round((calcKrw.value || 0) * krwToTwdRate.value).toLocaleString());
+        const toTwd = (krwAmount) => Math.round((Number(krwAmount) || 0) * krwToTwdRate.value).toLocaleString();
+        const calculatedTwd = computed(() => toTwd(calcKrw.value));
 
         const hotels = ref([
           {
@@ -1091,14 +1272,31 @@
           }
         };
 
-        // 花費記帳
+        // ==================== 花費記帳 & 多人分帳結算系統 ====================
+        const members = ref(['爸爸', '媽媽', '姐姐', '妹妹']);
+
+        const addMember = () => {
+          const name = prompt('請輸入新旅伴名稱：');
+          if (name && name.trim() && !members.value.includes(name.trim())) {
+            members.value.push(name.trim());
+            saveAllData();
+          }
+        };
+
+        const removeMember = (idx) => {
+          if (confirm(`確定要移除「${members.value[idx]}」嗎？`)) {
+            members.value.splice(idx, 1);
+            saveAllData();
+          }
+        };
+
         const expenses = ref([
-          { id: 'e1', category: '交通', name: '機場至海雲台計程車', date: '6/16 (三) Day 1', amount: 35000, payment: '現金', note: '車程約1.5小時' },
-          { id: 'e2', category: '飲食', name: '水邊最高豬肉湯飯', date: '6/16 (三) Day 1', amount: 22000, payment: '信用卡', note: '2人份' }
+          { id: 'e1', category: '交通', name: '機場至海雲台計程車', date: '6/16 (三) Day 1', amount: 36000, payment: '現金', payer: '爸爸', splitBetween: ['爸爸', '媽媽', '姐姐', '妹妹'], note: '車程約1.5小時' },
+          { id: 'e2', category: '飲食', name: '水邊最高豬肉湯飯', date: '6/16 (三) Day 1', amount: 44000, payment: '信用卡', payer: '姐姐', splitBetween: ['爸爸', '媽媽', '姐姐', '妹妹'], note: '4人份' }
         ]);
         const showExpenseModal = ref(false);
         const newExpense = ref({
-          category: '飲食', name: '', date: '', amount: null, payment: '信用卡', note: ''
+          category: '飲食', name: '', date: '', amount: null, payment: '信用卡', payer: '爸爸', splitBetween: ['爸爸', '媽媽', '姐姐', '妹妹'], note: ''
         });
 
         const openExpenseModal = () => {
@@ -1108,9 +1306,24 @@
             date: currentDay.value.fullDate,
             amount: null,
             payment: '信用卡',
+            payer: members.value[0] || '爸爸',
+            splitBetween: [...members.value],
             note: ''
           };
           showExpenseModal.value = true;
+        };
+
+        const toggleSplitMember = (m) => {
+          const idx = newExpense.value.splitBetween.indexOf(m);
+          if (idx > -1) {
+            if (newExpense.value.splitBetween.length > 1) {
+              newExpense.value.splitBetween.splice(idx, 1);
+            } else {
+              alert('至少需要選擇 1 位分攤成員！');
+            }
+          } else {
+            newExpense.value.splitBetween.push(m);
+          }
         };
 
         const addExpense = () => {
@@ -1118,9 +1331,14 @@
             alert('請填寫項目名稱與韓幣金額！');
             return;
           }
+          if (!newExpense.value.splitBetween.length) {
+            alert('請至少勾選 1 位分攤成員！');
+            return;
+          }
           expenses.value.unshift({
             id: 'exp-' + Date.now(),
-            ...newExpense.value
+            ...newExpense.value,
+            splitBetween: [...newExpense.value.splitBetween]
           });
           showExpenseModal.value = false;
           saveAllData();
@@ -1137,6 +1355,70 @@
           return expenses.value.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
         });
 
+        // 計算每位成員「已墊付總額」、「應分攤總額」與「淨收支 (net = paid - share)」
+        const memberStats = computed(() => {
+          const statsMap = {};
+          members.value.forEach(m => {
+            statsMap[m] = { name: m, paid: 0, share: 0, net: 0 };
+          });
+
+          expenses.value.forEach(exp => {
+            const amt = Number(exp.amount) || 0;
+            const payer = exp.payer && statsMap[exp.payer] ? exp.payer : members.value[0];
+            if (statsMap[payer]) {
+              statsMap[payer].paid += amt;
+            }
+
+            const validSplit = (exp.splitBetween || members.value).filter(m => statsMap[m]);
+            const splitList = validSplit.length > 0 ? validSplit : members.value;
+            const perPerson = amt / splitList.length;
+            splitList.forEach(m => {
+              if (statsMap[m]) {
+                statsMap[m].share += perPerson;
+              }
+            });
+          });
+
+          return Object.values(statsMap).map(s => ({
+            ...s,
+            net: s.paid - s.share
+          }));
+        });
+
+        // 貪婪演算法計算最簡結算路徑：誰應該付給誰多少錢 (韓幣 + 台幣)
+        const settlements = computed(() => {
+          const debtors = [];
+          const creditors = [];
+
+          memberStats.value.forEach(s => {
+            const roundedNet = Math.round(s.net);
+            if (roundedNet < -1) debtors.push({ name: s.name, amount: -roundedNet });
+            else if (roundedNet > 1) creditors.push({ name: s.name, amount: roundedNet });
+          });
+
+          debtors.sort((a, b) => b.amount - a.amount);
+          creditors.sort((a, b) => b.amount - a.amount);
+
+          const result = [];
+          let i = 0, j = 0;
+          while (i < debtors.length && j < creditors.length) {
+            const payAmt = Math.min(debtors[i].amount, creditors[j].amount);
+            if (payAmt > 0) {
+              result.push({
+                from: debtors[i].name,
+                to: creditors[j].name,
+                amountKrw: Math.round(payAmt),
+                amountTwd: toTwd(payAmt)
+              });
+            }
+            debtors[i].amount -= payAmt;
+            creditors[j].amount -= payAmt;
+            if (debtors[i].amount <= 1) i++;
+            if (creditors[j].amount <= 1) j++;
+          }
+          return result;
+        });
+
         const getExpenseIcon = (cat) => {
           const map = {
             '交通': 'fa-solid fa-taxi',
@@ -1149,44 +1431,24 @@
           return map[cat] || 'fa-solid fa-coins';
         };
 
-        // 更換橫幅圖片並自動延伸底色
         const handleBannerUpload = (e) => {
           const file = e.target.files[0];
           if (!file) return;
           compressImageToBase64(file, 1920, (base64) => {
             bannerImage.value = base64;
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              canvas.width = 50;
-              canvas.height = 50;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, 50, 50);
-              const data = ctx.getImageData(10, 45, 30, 4).data;
-              let r = 0, g = 0, b = 0, count = 0;
-              for (let i = 0; i < data.length; i += 4) {
-                r += data[i]; g += data[i+1]; b += data[i+2]; count++;
-              }
-              r = Math.round((r / count) * 0.25 + 255 * 0.75);
-              g = Math.round((g / count) * 0.25 + 255 * 0.75);
-              b = Math.round((b / count) * 0.25 + 255 * 0.75);
-              themeBgColor.value = `rgb(${r}, ${g}, ${b})`;
-              document.documentElement.style.setProperty('--bg-ocean-tint', themeBgColor.value);
-              saveAllData();
-            };
-            img.src = base64;
+            saveAllData();
           });
         };
 
-        const STORAGE_KEY = 'BUSAN_TRIP_APP_V2';
+        const STORAGE_KEY = 'BUSAN_TRIP_APP_V3';
         const saveAllData = () => {
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
               itineraries: itineraries.value,
               shoppingList: shoppingList.value,
               expenses: expenses.value,
-              bannerImage: bannerImage.value,
-              themeBgColor: themeBgColor.value
+              members: members.value,
+              bannerImage: bannerImage.value
             }));
           } catch (err) {
             console.warn('儲存空間已滿', err);
@@ -1201,11 +1463,8 @@
             if (parsed.itineraries) itineraries.value = parsed.itineraries;
             if (parsed.shoppingList) shoppingList.value = parsed.shoppingList;
             if (parsed.expenses) expenses.value = parsed.expenses;
+            if (parsed.members) members.value = parsed.members;
             if (parsed.bannerImage) bannerImage.value = parsed.bannerImage;
-            if (parsed.themeBgColor) {
-              themeBgColor.value = parsed.themeBgColor;
-              document.documentElement.style.setProperty('--bg-ocean-tint', parsed.themeBgColor);
-            }
           } catch (err) {
             console.warn('讀取本機資料失敗', err);
           }
@@ -1255,8 +1514,8 @@
 
         return {
           tabs, activeTab, currentTabTitle,
-          themeBgColor, bannerImage, handleBannerUpload,
-          weather, krwToTwdRate, calcKrw, calculatedTwd,
+          bannerImage, handleBannerUpload,
+          weather, krwToTwdRate, calcKrw, toTwd, calculatedTwd,
           hotels, days, selectedDayIndex, currentDay, currentDayItems, currentDayStartHotel,
           firstLegTransit, getLegTransit, getTransitIcon,
           getGoogleMapUrl, getNaverMapUrl, openGoogleMap, openNaverMap,
@@ -1264,7 +1523,8 @@
           itineraryListRef, showItineraryModal, isEditing, formItinerary,
           openAddModal, openEditModal, saveItinerary, confirmDeleteItinerary,
           shoppingList, showShoppingModal, newShopItem, handleShopImageUpload, addShoppingItem, deleteShoppingItem, saveAllData,
-          expenses, showExpenseModal, newExpense, openExpenseModal, addExpense, deleteExpense, totalExpenseKrw, getExpenseIcon
+          members, addMember, removeMember,
+          expenses, showExpenseModal, newExpense, openExpenseModal, toggleSplitMember, addExpense, deleteExpense, totalExpenseKrw, memberStats, settlements, getExpenseIcon
         };
       }
     }).mount('#app');
