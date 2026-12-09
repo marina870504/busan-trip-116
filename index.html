@@ -2,19 +2,53 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BUSAN 釜山海風漫旅 | 行程手札</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BUSAN 釜山海風漫旅</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <!-- 手機加入主畫面 App 封面圖示 -->
-  <link rel="apple-touch-icon" href="./釜山海濱旅遊插畫.png">
-  <link rel="icon" type="image/png" href="./釜山海濱旅遊插畫.png">
-  <meta name="apple-mobile-web-app-title" content="釜山海風漫旅">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- ==================== 獨立全螢幕 App (PWA) 核心設定 ==================== -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="釜山海風漫旅" />
+  <meta name="application-name" content="釜山海風漫旅" />
+  <meta name="theme-color" content="#7ec4f4" />
+
+  <!-- 手機桌面 App 封面圖示 -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./釜山海濱旅遊插畫.png" />
+  <link rel="icon" type="image/png" href="./釜山海濱旅遊插畫.png" />
+
+  <!-- 內嵌 PWA Web App Manifest (讓 iOS 與 Android 均以全螢幕獨立視窗啟動) -->
+  <link rel="manifest" id="pwa-manifest" />
+  <script>
+    (function() {
+      const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+      const manifest = {
+        name: "BUSAN 釜山海風漫旅",
+        short_name: "釜山海風漫旅",
+        start_url: window.location.href,
+        scope: baseUrl,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#e8f5fc",
+        theme_color: "#7ec4f4",
+        icons: [
+          {
+            src: baseUrl + "釜山海濱旅遊插畫.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+    })();
+  </script>
 
   <style>
     body {
@@ -23,6 +57,8 @@
       color: #334155;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .busan-beach-bg {
       background: 
@@ -94,7 +130,7 @@
         </span>
       </div>
 
-      <!-- TAB 1: 每日行程表 (已移除卡片間交通時間) -->
+      <!-- TAB 1: 每日行程表 -->
       <section v-show="activeTab === 'itinerary'" class="relative z-10">
         <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-2">
           <button
